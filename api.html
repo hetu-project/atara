@@ -301,8 +301,8 @@ footer .r a:hover,footer .r button:hover{color:#000}
         <div class="term">
           <div class="tbar"><i></i><i></i><i></i><b>try it</b></div>
           <div class="row">
-            <div class="cmd"><span class="em">$</span> <span class="gr">curl</span> <span class="wh">http://localhost:8080/api/v1</span><span class="em">/offers?side=sell&amp;asset=USDT</span></div>
-            <button class="copy" data-copy='curl "http://localhost:8080/api/v1/offers?side=sell&asset=USDT"'>Copy</button>
+            <div class="cmd"><span class="em">$</span> <span class="gr">curl</span> <span class="wh" data-base>https://www.loka.cash/api/v1</span><span class="em">/offers?side=sell&amp;asset=USDT</span></div>
+            <button class="copy" id="hero-copy" data-copy='curl "https://www.loka.cash/api/v1/offers?side=sell&asset=USDT"'>Copy</button>
           </div>
         </div>
         <div class="hnote">v1 covers OTC settlement · conditional transfers follow · call from your server, not the browser</div>
@@ -359,7 +359,7 @@ footer .r a:hover,footer .r button:hover{color:#000}
           <div class="tbar"><i></i><i></i><i></i><em>settle.ts</em></div>
 <pre><span class="gr">// 1 — take a maker's offer</span>
 <span class="vi">const</span> r = <span class="vi">await</span> <span class="cy">fetch</span>(
-  <span class="or">'http://localhost:8080/api/v1/offers/p1/take'</span>,
+  <span class="or" id="overview-fetch-url">'https://www.loka.cash/api/v1/offers/p1/take'</span>,
   { <span class="cy">method</span>: <span class="or">'POST'</span>,
     <span class="cy">headers</span>: { <span class="or">'X-Atara-User'</span>: <span class="or">'demo'</span> },
     <span class="cy">body</span>: <span class="cy">JSON</span>.<span class="cy">stringify</span>({
@@ -403,7 +403,7 @@ footer .r a:hover,footer .r button:hover{color:#000}
       <div class="hg hg3">
         <div>
           <div class="cell-l">Base URL</div>
-          <code class="cell-code">http://localhost:8080/api/v1</code>
+          <code class="cell-code" data-base>https://www.loka.cash/api/v1</code>
           <p class="cell-note">Every path on this page appends to this base.</p>
         </div>
         <div>
@@ -655,7 +655,16 @@ footer .r a:hover,footer .r button:hover{color:#000}
 
 <script>
 /* ─── data ─────────────────────────────────────── */
-const BASE = 'http://localhost:8080/api/v1';
+const ORIGIN = (window.location.origin && window.location.origin !== 'null')
+  ? window.location.origin
+  : 'https://www.loka.cash';
+const BASE = `${ORIGIN}/api/v1`;
+
+document.querySelectorAll('[data-base]').forEach(el => { el.textContent = BASE; });
+const heroCopy = document.getElementById('hero-copy');
+if (heroCopy) heroCopy.dataset.copy = `curl "${BASE}/offers?side=sell&asset=USDT"`;
+const overviewFetchUrl = document.getElementById('overview-fetch-url');
+if (overviewFetchUrl) overviewFetchUrl.textContent = `'${BASE}/offers/p1/take'`;
 
 const DOMAINS = {
   account:    { label: 'Account',     slug: '/auth · /wallet · /allowances', tag: 'Address as identity, on-chain spend limits, confirmation tokens.', total: 9 },
